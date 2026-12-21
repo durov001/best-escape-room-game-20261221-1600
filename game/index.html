@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE-CUT — every lock re-cuts your key</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #07181c; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #f3e9d2; }
+  #stage { position: fixed; inset: 0; }
+  canvas { display: block; }
+  .serif { font-family: Georgia, "Times New Roman", serif; }
+  .mono { font-family: "Consolas", "SF Mono", monospace; letter-spacing: .14em; }
+  .panel {
+    background: linear-gradient(160deg, rgba(9,34,38,.92), rgba(6,22,26,.88));
+    border: 1px solid rgba(212,164,74,.75);
+    box-shadow: 0 0 0 3px rgba(0,0,0,.35), inset 0 0 24px rgba(0,0,0,.55);
+    border-radius: 4px; padding: 10px 12px;
+  }
+  .label { font-size: 10px; letter-spacing: .22em; color: #d4a44a; text-transform: uppercase; }
+  #thesis { position: fixed; top: 14px; left: 0; right: 0; text-align: center; pointer-events: none; z-index: 5; }
+  #thesis h1 { font-size: 40px; letter-spacing: .06em; font-weight: 700; color: #f7ecd2;
+    text-shadow: 0 2px 0 #000, 0 0 26px rgba(212,164,74,.45); }
+  #thesis p { font-style: italic; font-size: 16px; color: #e8d9b8; text-shadow: 0 1px 0 #000; margin-top: 2px; }
+  #thesis .roomline { font-size: 11px; color: #9fc6c0; letter-spacing: .28em; margin-top: 4px; }
+  #forecast { position: fixed; left: 14px; top: 122px; width: 258px; z-index: 6; }
+  #forecast h2 { font-size: 13px; letter-spacing: .18em; color: #f0d9a0; margin-bottom: 8px; }
+  .choice { display: block; width: 100%; text-align: left; margin: 7px 0; padding: 8px 10px;
+    background: rgba(16,52,56,.85); border: 1px solid rgba(212,164,74,.45); border-radius: 3px;
+    color: #f3e9d2; cursor: pointer; font: inherit; }
+  .choice:hover { border-color: #e8bc62; background: rgba(24,68,70,.95); }
+  .choice b { font-size: 15px; letter-spacing: .04em; }
+  .choice .num { display: inline-block; background: #8c2f26; color: #fff; font-weight: 700;
+    width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 2px; margin-right: 7px; }
+  .choice small { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: #cfe3da; }
+  .choice small b { font-size: 12px; color: #ffd97a; }
+  .choice.done { opacity: .45; }
+  .choice.done b { text-decoration: line-through; }
+  #teethbox { position: fixed; right: 14px; top: 122px; width: 214px; z-index: 6; }
+  #teethbox h2 { font-size: 13px; letter-spacing: .18em; color: #f0d9a0; }
+  #teeth { display: flex; align-items: flex-end; gap: 8px; height: 92px; margin: 10px 4px 4px;
+    border-bottom: 3px solid #d4a44a; }
+  .tooth { flex: 1; background: linear-gradient(180deg, #f2c96b, #a97c2c); border: 1px solid #5e4416;
+    position: relative; transition: height .45s ease; }
+  .tooth.cut { background: linear-gradient(180deg, #ffdf8e, #c98f2e); }
+  .tooth span { position: absolute; top: -24px; left: 0; right: 0; text-align: center;
+    font-weight: 800; font-size: 17px; color: #ffe9ad; text-shadow: 0 1px 0 #000; }
+  #profileline { text-align: center; font-size: 13px; margin-top: 7px; color: #cfe3da; }
+  #profileline b { color: #ffd97a; font-size: 15px; }
+  #plan { margin-top: 10px; border-top: 1px solid rgba(212,164,74,.4); padding-top: 8px; }
+  #planmap { position: relative; height: 74px; background: rgba(10,40,44,.9);
+    border: 1px solid rgba(159,198,192,.5); margin-top: 6px; }
+  .planmark { position: absolute; font-size: 9px; letter-spacing: .08em; color: #ffe9ad;
+    transform: translate(-50%,-50%); white-space: nowrap; }
+  .planmark i { display: block; width: 9px; height: 9px; margin: 0 auto 2px; border-radius: 50%;
+    background: #d4a44a; border: 1px solid #000; }
+  .planmark.open i { background: #57c785; }
+  #bottombar { position: fixed; left: 14px; right: 14px; bottom: 12px; z-index: 6;
+    display: flex; gap: 10px; align-items: stretch; }
+  #inventory { flex: 1; display: flex; align-items: center; gap: 10px; }
+  .slot { width: 92px; min-height: 64px; border: 1px solid rgba(212,164,74,.55); border-radius: 3px;
+    background: rgba(12,42,46,.9); padding: 6px 7px; text-align: center; cursor: pointer; }
+  .slot .ico { font-size: 24px; line-height: 1.15; color: #f2c96b; }
+  .slot .nm { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #e8d9b8; }
+  .slot.empty { opacity: .38; cursor: default; }
+  .slot.sel { outline: 2px solid #ffd97a; }
+  #status { width: 330px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+  #status .big { font-size: 21px; font-weight: 800; letter-spacing: .03em; }
+  #status .big b { color: #ffd97a; }
+  #message { font-style: italic; font-size: 14px; color: #e8d9b8; min-height: 19px; }
+  #counts { position: fixed; left: 0; right: 0; top: 102px; text-align: center; z-index: 5;
+    font-size: 11px; letter-spacing: .24em; color: rgba(243,233,210,.85); text-shadow: 0 1px 0 #000;
+    pointer-events: none; }
+  #keypad { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 20;
+    width: 300px; display: none; text-align: center; }
+  #keypad .display { font-size: 34px; letter-spacing: .35em; background: #0a2e22; color: #7dffb0;
+    border: 1px inset #d4a44a; padding: 8px 0 8px 12px; margin: 10px 0; font-family: Consolas, monospace; }
+  #keypad .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #keypad button { font-size: 22px; font-weight: 700; padding: 12px 0; cursor: pointer;
+    background: linear-gradient(180deg, #2a5a5e, #173a3e); color: #f3e9d2;
+    border: 1px solid #d4a44a; border-radius: 4px; }
+  #keypad button:hover { background: #35686c; }
+  #board, #escaped { position: fixed; inset: 0; z-index: 15; display: none;
+    background: rgba(5,18,21,.97); padding: 34px 44px; }
+  #board h2, #escaped h2 { font-size: 34px; letter-spacing: .08em; text-align: center; color: #f7ecd2; }
+  #board .sub, #escaped .sub { text-align: center; font-style: italic; color: #cfe3da; margin: 6px 0 20px; font-size: 16px; }
+  #roomgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1080px; margin: 0 auto; }
+  .roomcard { border: 1px solid rgba(212,164,74,.65); background: linear-gradient(165deg, #10363b, #081f24);
+    border-radius: 4px; padding: 12px 14px; cursor: pointer; }
+  .roomcard:hover { border-color: #ffd97a; }
+  .roomcard .rn { font-size: 11px; letter-spacing: .2em; color: #9fc6c0; }
+  .roomcard .rt { font-size: 19px; font-weight: 700; color: #f7ecd2; margin: 3px 0 8px; }
+  .roomcard .mini { display: flex; align-items: flex-end; gap: 4px; height: 40px; border-bottom: 2px solid #d4a44a; }
+  .roomcard .mini i { flex: 1; background: linear-gradient(180deg, #f2c96b, #a97c2c); display: block; }
+  .roomcard .meta { font-size: 12px; color: #cfe3da; margin-top: 8px; line-height: 1.5; }
+  .roomcard .meta b { color: #ffd97a; }
+  .roomcard.cleared { outline: 2px solid #57c785; }
+  #escaped .ledger { max-width: 860px; margin: 0 auto; display: flex; gap: 26px; }
+  #escaped .grade { font-size: 120px; font-weight: 800; color: #ffd97a; line-height: 1;
+    border: 4px solid #8c2f26; border-radius: 8px; padding: 18px 34px; transform: rotate(-4deg);
+    background: rgba(140,47,38,.16); }
+  #escaped table { flex: 1; border-collapse: collapse; font-size: 17px; }
+  #escaped td { padding: 9px 6px; border-bottom: 1px solid rgba(212,164,74,.4); color: #e8d9b8; }
+  #escaped td:last-child { text-align: right; font-weight: 800; color: #ffd97a; }
+  #payoff { position: fixed; left: 50%; top: 118px; transform: translateX(-50%); z-index: 12;
+    text-align: center; display: none; pointer-events: none; }
+  #payoff .word { font-size: 54px; font-weight: 800; letter-spacing: .1em; color: #ffd97a;
+    text-shadow: 0 3px 0 #000, 0 0 34px rgba(255,190,60,.65); }
+  #payoff .detail { font-size: 18px; color: #f7ecd2; text-shadow: 0 1px 0 #000; font-style: italic; }
+  #hintline { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 11;
+    display: none; max-width: 640px; text-align: center; font-size: 16px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<header id="thesis">
+  <h1 class="serif" id="thesis-title">EVERY LOCK RE-CUTS YOUR KEY.</h1>
+  <p class="serif" id="thesis-sub">Open them in the wrong order and the last door has no key left.</p>
+  <div class="roomline mono" id="roomline">RE-CUT · ROOM 1 OF 12 · THE CHIMNEY PARLOUR</div>
+</header>
+
+<section id="forecast" class="panel">
+  <div class="label">Three locks · one key · choose the order</div>
+  <h2 class="mono">WHAT EACH LOCK WILL DO TO THE KEY</h2>
+  <div id="choices"></div>
+  <div class="label" style="margin-top:8px">Click a lock in the room, or press 1 · 2 · 3</div>
+</section>
+
+<aside id="teethbox" class="panel">
+  <div class="label">The key, right now</div>
+  <h2 class="mono">FIVE TEETH · PROFILE</h2>
+  <div id="teeth"></div>
+  <div id="profileline"></div>
+  <div id="plan">
+    <div class="label">Room plan</div>
+    <div id="planmap"></div>
+  </div>
+</aside>
+
+<div id="payoff"><div class="word serif" id="payoff-word">CLEAN CUT ×8</div>
+  <div class="detail serif" id="payoff-detail"></div></div>
+<div id="hintline" class="panel serif"></div>
+
+<div id="counts" class="mono">12 ROOMS · 36 LOCKS · 60 TEETH · 1,024 KEY SHAPES · 36 CODES · EVERY ROOM ESCAPABLE IN ONE ORDER</div>
+
+<footer id="bottombar">
+  <section id="inventory" class="panel">
+    <div>
+      <div class="label">Inventory</div>
+      <div class="label" style="color:#9fc6c0">what you have found</div>
+    </div>
+    <div id="slots" style="display:flex;gap:10px"></div>
+  </section>
+  <section id="status" class="panel">
+    <div class="big" id="clockline">TIME <b>12:00</b> · LOCKS <b>0/3</b></div>
+    <div id="message" class="serif">The painting's chimneys are not decoration.</div>
+  </section>
+</footer>
+
+<section id="keypad" class="panel">
+  <div class="label">Safe keypad</div>
+  <h2 class="serif" style="font-size:24px">The code is the key itself.</h2>
+  <div class="display" id="keypad-display">·····</div>
+  <div class="keys" id="keypad-keys"></div>
+  <div class="label" style="margin-top:10px">Five digits · the teeth, left to right · Esc closes</div>
+</section>
+
+<section id="board">
+  <h2 class="serif">TWELVE ROOMS. ONE KEY, RE-CUT 36 TIMES.</h2>
+  <p class="sub serif">Every room starts with a fresh blank. Every room has exactly one order that leaves a key for the last door.</p>
+  <div id="roomgrid"></div>
+</section>
+
+<section id="escaped">
+  <h2 class="serif">ESCAPED — AND THE KEY STILL FITS THE STORY.</h2>
+  <p class="sub serif" id="escaped-sub">You opened them in the only order that works.</p>
+  <div class="ledger panel">
+    <div class="grade serif" id="grade">S</div>
+    <table id="ledger-table"></table>
+  </div>
+</section>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
