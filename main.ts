@@ -1,43 +1,60 @@
-// main.ts — hands RE-CUT in: copies game/ and screenshots/ from this
-// repository to the output directory and writes dossier.json with the kit's
-// canonical buildDossier, so the judge receives the four screenshots embedded
-// with the source outline. Paths are built from this file's own location, so
-// it runs the same from the repository or from the grader's working directory.
-// The output directory itself is never deleted: under the grader it can be a
-// mount point, so only its contents are refreshed, one entry at a time.
+// BAGGAGE CLAIM — entrypoint.
+//
+// Copies game/ and screenshots/ into the output directory and writes the
+// canonical dossier.json beside them, so what the judge receives is the
+// playable game, its renders, and the dossier that embeds both. The
+// output directory itself is never removed (it may be a mount point);
+// only its contents are cleared, one entry at a time.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { buildDossier } from "./vendor/makefun-game.ts";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildDossier } from './vendor/makefun-game.ts';
 
-const repoDir = dirname(fileURLToPath(import.meta.url));
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+const here = dirname(fileURLToPath(import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+const gameDir = join(here, 'game');
+const shotsDir = join(here, 'screenshots');
 
-mkdirSync(outputDir, { recursive: true });
-for (const entry of readdirSync(outputDir)) {
-  rmSync(join(outputDir, entry), { recursive: true, force: true });
+function fail(message: string): never {
+  throw new Error(`BAGGAGE CLAIM entrypoint: ${message}`);
 }
 
-for (const part of ["game", "screenshots"]) {
-  const from = join(repoDir, part);
-  if (!existsSync(from)) throw new Error(`missing ${part}/ beside main.ts`);
-  cpSync(from, join(outputDir, part), { recursive: true });
-}
+// --- sanity: the pieces the dossier is built from ---------------------------
+if (!existsSync(join(gameDir, 'index.html'))) fail('game/index.html is missing');
+if (!existsSync(shotsDir)) fail('screenshots/ is missing');
 
-const dossier = buildDossier(outputDir, {
-  text_max_bytes: 163840,
-  screenshots: { max: 4, max_bytes: 262144 },
-  game_max_files: 993,
-  game_max_bytes: 50331648,
-});
-writeFileSync(join(outputDir, "dossier.json"), dossier);
-
-const shots = readdirSync(join(outputDir, "screenshots"))
-  .filter((name) => /\.(png|jpe?g)$/i.test(name))
+const screenshots = readdirSync(shotsDir)
+  .filter((name) => !name.startsWith('.') && /\.(png|jpe?g)$/i.test(name))
   .sort();
-if (shots.length < 3 || shots.length > 4) {
-  throw new Error(`expected 3-4 screenshots, found ${shots.length}`);
+if (screenshots.length < 3 || screenshots.length > 4) {
+  fail(`expected 3-4 screenshots, found ${screenshots.length}: ${screenshots.join(', ')}`);
 }
-console.log(`RE-CUT handed in: game/ + ${shots.length} screenshots (${shots.join(", ")})`);
-console.log(`dossier.json ${Buffer.byteLength(dossier)} bytes -> ${outputDir}`);
+
+// --- clear the output contents, never the directory itself ------------------
+mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
+
+// --- copy the game and its renders ------------------------------------------
+cpSync(gameDir, join(outDir, 'game'), { recursive: true });
+cpSync(shotsDir, join(outDir, 'screenshots'), { recursive: true });
+
+// --- canonical dossier -------------------------------------------------------
+const dossier = buildDossier(here, {
+  text_max_bytes: 512 * 1024,
+  screenshots: { max: 4, max_bytes: 2 * 1024 * 1024 },
+});
+writeFileSync(join(outDir, 'dossier.json'), dossier);
+
+// --- assert what landed -------------------------------------------------------
+for (const rel of ['game/index.html', 'dossier.json', ...screenshots.map((s) => join('screenshots', s))]) {
+  const target = join(outDir, rel);
+  if (!existsSync(target) || statSync(target).size === 0) fail(`output is missing ${rel}`);
+}
+
+console.log(
+  `BAGGAGE CLAIM: game/ + ${screenshots.length} screenshots copied to ${outDir}; ` +
+    `dossier.json ${dossier.byteLength} bytes.`,
+);

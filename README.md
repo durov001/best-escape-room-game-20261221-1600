@@ -2,32 +2,27 @@
 ![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/durov001/best-escape-room-game-20261221-1600/rank.svg)
 ![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/durov001/best-escape-room-game-20261221-1600/reward.svg)
 
-# RE-CUT — every lock re-cuts your key
+# BAGGAGE CLAIM — the carousel only stops for what you leave on it
 
 An escape room game for the [make.fun best escape room game bounty](https://make.fun/c/best-escape-room-game-20261221-1600).
 
-One room, three locks, one brass key with five teeth. Every lock you open
-files one tooth down, so the key that comes out is never the key that went in.
-Open them in the wrong order and the last door has no key left.
+One baggage hall at night, one giant carousel, three locks, one claim gate.
+Every lock you open reverses the belt. The red tag with the locker code
+passes once — wedge the trolley into the belt to hold it still and read the
+tag, and the blue case falls down the chute and is gone.
 
-- The painting's five chimneys are the clue in plain sight: their heights are
-  the blank key's profile.
-- The cabinet padlock takes the untouched key — and re-cuts it.
-- The safe keypad code is the profile you hold after that cut — and its
-  keyway re-cuts the key again.
-- The door dial wants the sum of the teeth that survived, then the key itself.
-- Inventory: brass key, locksmith's note, tooth file, wax blank, dial crank.
-  The file shaves a tooth by hand; the wax copies a profile once. Both break
-  your clean-cut combo.
-- 12 rooms · 36 locks · 60 teeth · 1,024 key shapes · 36 codes. Every room
-  has exactly one order that leaves a key for the last door.
+- The tag reads 4-1-? — the last digit hides under the flap until the belt
+  is held the full four seconds.
+- Locker 7 keypad takes the tag code and gives the brass key.
+- The steel case padlock takes the key and gives the counterweight.
+- The scale dial wants 23.0 kg, then the claim gate opens.
+- 12 terminals · 36 locks · 124 cases. Every terminal, the belt only stops
+  for what you leave on it.
 
 ## Play
 
 Serve `game/` with any static file server and open `index.html` in desktop
-Chrome. Click locks in the room or press 1 · 2 · 3; arrow keys turn the dial
-once you hold the crank; H asks for a hint once the room has stalled; B shows
-the twelve rooms; R takes a fresh blank. Real Three.js WebGL, no network.
+Chrome. Real Three.js WebGL, no network.
 
 ## Hand in
 
