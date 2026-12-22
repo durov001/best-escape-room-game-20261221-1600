@@ -1,6 +1,157 @@
 <!doctype html>
-<!-- SIGNAL v15 — authored revision (rev 2: entry). -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIGNAL AT 47 SECONDS</title><link rel="stylesheet" href="src/style.css"></head>
-<body><div id="stage" aria-label="Signal at 47 Seconds escape room game"></div>
-<script type="module" src="src/main.js"></script></body></html>
+<html lang="en"><head><meta charset="utf-8">
+<title>STILL WARM — Only Warmth Has Colour</title>
+<style>
+@font-face{font-family:SerifD;src:url(fonts/NotoSerifDisplay-Bold.ttf);font-weight:700;font-display:block}
+@font-face{font-family:SerifD;src:url(fonts/NotoSerifDisplay-Black.ttf);font-weight:900;font-display:block}
+@font-face{font-family:SerifI;src:url(fonts/NotoSerif-Italic.ttf);font-display:block}
+@font-face{font-family:Sans;src:url(fonts/NotoSans-Regular.ttf);font-weight:400;font-display:block}
+@font-face{font-family:Sans;src:url(fonts/NotoSans-SemiBold.ttf);font-weight:600;font-display:block}
+@font-face{font-family:Mono;src:url(fonts/NotoSansMono-Regular.ttf);font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000}
+#stage{position:relative;width:1024px;height:640px;background:#050505;color:#e8e4da;font-family:Sans,sans-serif;overflow:hidden}
+.frame{position:absolute;inset:0;display:none}
+.frame.on{display:block}
+.orange{color:#ff7a1a}.serif{font-family:SerifD,serif}
+canvas.gl{display:block}
+/* ---------- frame 1 ---------- */
+#f1 .ttl{position:absolute;left:14px;top:8px;font-family:SerifD;font-weight:700;font-size:31px;letter-spacing:.5px;color:#f2eee4;white-space:nowrap}
+#f1 .thesis{position:absolute;left:15px;top:46px;font-size:13.5px;color:#cfc9bb}
+#f1 .brand{position:absolute;left:586px;top:10px;text-align:left}
+#f1 .brand .b1{font-family:SerifD;font-weight:700;font-size:24px;color:#f2eee4;letter-spacing:1px}
+#f1 .brand .b2{font-size:11.5px;color:#cfc9bb;margin-top:1px}
+#f1 .touchlab{position:absolute;left:838px;top:12px;width:92px;font-size:12.5px;line-height:1.25;color:#e8e4da}
+#f1 .touchbig{position:absolute;right:14px;top:2px;font-family:SerifD;font-weight:700;font-size:52px;color:#ff7a1a;line-height:1}
+#roomWrap{position:absolute;left:8px;top:70px;width:692px;height:432px}
+#roomWrap canvas{width:692px;height:432px}
+#toast{position:absolute;left:16px;top:472px;font-family:SerifI;font-size:14px;color:#ffb37a;text-shadow:0 1px 4px #000}
+.lockcol{position:absolute;left:708px;top:70px;width:308px}
+.lockhead{display:flex;align-items:center;gap:8px;height:24px}
+.lockhead .num{background:#ff5a1a;color:#fff;font-weight:600;font-size:14px;padding:2px 9px;border-radius:2px}
+.lockhead .num.grey{background:#3a3a3a}
+.lockhead .name{font-size:16.5px;font-weight:600;color:#f2eee4}
+.lockhead .status{margin-left:auto;font-size:13px;color:#cfc9bb}
+.thumb{position:relative;border:1.5px solid #ff7a1a;border-radius:3px;overflow:hidden;background:#111}
+.thumb.grey{border-color:#555}
+#f1 .bottom{position:absolute;left:14px;right:14px;top:508px;height:96px;display:flex;gap:14px}
+.invlab{font-size:14px;font-weight:600;margin-bottom:5px}
+.invcards{display:flex;gap:8px}
+.invcard{width:92px;height:66px;border:1px solid #4a4438;border-radius:4px;background:#14120e;position:relative;padding:5px 7px}
+.invcard .ic{height:36px;display:flex;align-items:center}
+.invcard .nm{font-size:12px;color:#e8e4da}
+.invcard .tp{position:absolute;right:6px;top:4px;font-family:SerifD;font-weight:700;font-size:17px;color:#ff7a1a}
+.invcard .tp.cold{color:#8a94a0;font-family:SerifI;font-size:14px}
+.clue{flex:1;padding-top:1px}
+.clue .cl{font-size:14.5px;font-weight:600}
+.clue .dots{margin:7px 0 5px;display:flex;gap:5px;align-items:center}
+.clue .chain{font-size:13px;color:#e8e4da}
+.clue .chain b{color:#ff7a1a;font-weight:600}
+.notebook{width:308px;display:flex;gap:8px}
+.nb{background:#e9e2d2;color:#1a1712;border-radius:4px;padding:8px 12px;width:118px}
+.nb .n1{font-family:SerifD;font-weight:700;font-size:19px}
+.nb .n2{font-size:11.5px;margin-top:3px}
+.btns{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.btn{background:#26241f;color:#e8e4da;border:1px solid #3d3a32;border-radius:4px;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#f1 .foot{position:absolute;left:14px;right:14px;bottom:7px;display:flex;justify-content:space-between;font-size:12.5px;color:#ff8c3a}
+#f1 .foot .mid{color:#e8e4da}#f1 .foot .mid b{color:#ff8c3a}
+/* tiles lock III */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:7px;background:#171512}
+.tile{background:#ddd6c6;border-radius:3px;height:55px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border:2px solid transparent}
+.tile svg{height:34px}
+.tile .ord{font-size:11px;font-weight:600;color:#26221a;letter-spacing:1px}
+.tile.done{border-color:#ff7a1a;background:#f3e3cf}
+.pressbar{display:flex;align-items:center;gap:8px;background:#0d0c0a;padding:5px 8px;font-size:13px}
+.pressbar .one{background:#ff5a1a;color:#fff;font-weight:600;padding:2px 8px;border-radius:2px;margin-left:auto}
+/* ---------- frame 2 ---------- */
+#f2 .head{position:absolute;left:16px;right:16px;top:14px;display:flex;align-items:center;gap:16px}
+#f2 .chipI{background:#e9e2d2;color:#111;font-family:SerifD;font-weight:700;font-size:30px;padding:2px 20px;border-radius:6px}
+#f2 .hname{font-size:34px;font-weight:600;color:#f2eee4}
+#f2 .shut{margin-left:auto;font-size:26px;color:#b9b2a2}
+#keyWrap{position:absolute;left:16px;top:76px;width:992px;height:528px;border:2px solid #cfc9bb;border-radius:6px;overflow:hidden}
+#keyWrap canvas{width:992px;height:528px}
+#f2 .hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-family:SerifI;font-size:15px;color:#ffb37a;text-shadow:0 1px 5px #000}
+/* ---------- frame 3 ---------- */
+#f3{background:#efe9da;color:#211d16}
+#f3 .gttl{position:absolute;left:26px;top:16px;font-family:SerifD;font-weight:700;font-size:40px}
+#f3 .gsub{position:absolute;left:27px;top:68px;font-size:16.5px;color:#3d382c}
+.gcard{position:absolute;left:26px;width:262px;height:76px;border:1.5px solid #b9b09a;border-radius:5px;background:#f6f1e3;padding:9px 12px;display:flex;gap:12px;align-items:center}
+.gcard svg{height:42px;width:46px;flex:none}
+.gcard .gn{font-size:19px;font-weight:600}
+.gcard .gw{font-size:13.5px;color:#5a5443}
+.gcard .gt{margin-left:auto;text-align:right}
+.gcard .gt .v{font-size:24px;font-weight:600;color:#e85d0c}
+.gcard .gt .m{font-size:13.5px;color:#3d382c}
+.gcard.struck{opacity:.55}.gcard.struck .gn{text-decoration:line-through}
+#graph{position:absolute;left:306px;top:104px}
+/* ---------- frame 4 ---------- */
+#f4 .bttl{position:absolute;left:18px;top:10px;font-family:SerifD;font-weight:700;font-size:42px;color:#f2eee4;letter-spacing:1px}
+#f4 .bsub{position:absolute;left:19px;top:63px;font-size:13px;max-width:690px;color:#cfc9bb}
+#f4 .bbig{position:absolute;right:18px;top:8px;text-align:right}
+#f4 .bbig .n{font-family:SerifD;font-weight:700;font-size:42px;color:#ff7a1a;line-height:1}
+#f4 .bbig .d{font-size:13px;color:#cfc9bb;margin-top:5px}
+#board{position:absolute;left:18px;top:92px;right:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.roomcard{border:1px solid #3d3a32;border-radius:5px;background:#0d0d0c;padding:5px 7px 6px;position:relative}
+.roomcard img{width:100%;height:104px;object-fit:cover;border-radius:3px;display:block;background:#181a1e}
+.roomcard .badge{position:absolute;left:11px;top:9px;width:26px;height:26px;border-radius:50%;background:#e9e2d2;color:#111;font-family:SerifD;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.roomcard .rn{font-family:SerifD;font-weight:700;font-size:15.5px;color:#f2eee4;margin-top:4px}
+.roomcard .rg{font-size:11.5px;color:#b9b2a2;display:flex;justify-content:space-between;align-items:center}
+.seals{display:flex;gap:4px}
+.seal{width:11px;height:11px;border-radius:50%;border:1.5px solid #ff7a1a}
+.seal.on{background:#ff7a1a}
+#f4 .bfoot{position:absolute;left:18px;right:18px;bottom:12px;display:flex;align-items:center;gap:12px;font-size:15px}
+#f4 .night{background:#e9e2d2;color:#111;font-family:Mono;font-size:19px;padding:7px 14px;border-radius:4px;min-width:118px;text-align:center}
+#f4 .goin{background:#ff5a1a;color:#fff;font-size:17px;font-weight:600;padding:9px 26px;border-radius:4px;cursor:pointer;border:none;font-family:Sans}
+#f4 .another{background:#26241f;color:#e8e4da;font-size:16px;padding:9px 22px;border-radius:4px;cursor:pointer;border:1px solid #3d3a32;font-family:Sans}
+#f4 .opened{margin-left:auto;font-size:13.5px;color:#cfc9bb}
+</style></head><body>
+<div id="stage">
+  <!-- FRAME 1 -->
+  <section class="frame" id="f1">
+    <div class="ttl">ONLY <span class="orange">WARMTH</span> HAS COLOUR</div>
+    <div class="thesis">What the guest touched is still warm. What you touch goes cold.</div>
+    <div class="brand"><div class="b1">STILL <span class="orange">WARM</span></div><div class="b2">The Corner Room, night 11,373</div></div>
+    <div class="touchlab">touches until the trail is cold</div>
+    <div class="touchbig" id="touchBig">14</div>
+    <div id="roomWrap"></div>
+    <div id="toast"></div>
+    <div class="lockcol" id="lockCol"></div>
+    <div class="bottom">
+      <div><div class="invlab">What you have found, 4 of 4</div><div class="invcards" id="invCards"></div></div>
+      <div class="clue">
+        <div class="cl">Clue chain 11 of 12</div>
+        <div class="dots" id="clueDots"></div>
+        <div class="chain"><b>stone → stove → latch → handle → plates</b></div>
+      </div>
+      <div class="notebook">
+        <div class="nb"><div class="n1">Notebook</div><div class="n2">10 clues in it</div></div>
+        <div class="btns"><div class="btn">Hint asleep</div><div class="btn" id="waitBtn">Wait 1 min</div><div class="btn">Key board</div><div class="btn">Sound on</div></div>
+      </div>
+    </div>
+    <div class="foot"><div>12 rooms × 12 guests × 12 hours × 12 trails = 20,736 nights, all proven to open</div><div class="mid"><b>720 orders</b> on the last lock, one opens</div><div>1 clue hidden in plain sight: the window</div></div>
+  </section>
+  <!-- FRAME 2 -->
+  <section class="frame" id="f2">
+    <div class="head"><div class="chipI">I</div><div class="hname">Coolest key first</div><div class="shut" id="keyStatus">shut</div></div>
+    <div id="keyWrap"></div>
+    <div class="hint" id="keyHint">Four keys are warm. Press them coolest first — every wrong press costs a touch.</div>
+  </section>
+  <!-- FRAME 3 -->
+  <section class="frame" id="f3">
+    <div class="gttl">Coldest is not earliest</div>
+    <div class="gsub">Lay each reading on the line of its own material. Left to right is the way they went.</div>
+    <div id="gcards"></div>
+    <div id="graph"></div>
+  </section>
+  <!-- FRAME 4 -->
+  <section class="frame" id="f4">
+    <div class="bttl">STILL <span class="orange">WARM</span></div>
+    <div class="bsub">Gasthof Kaltenrast, winter 1962. You are the night porter. Each guest has fled, and locked the room behind them.</div>
+    <div class="bbig"><div class="n">20,736</div><div class="d">different nights, every one proven to open</div></div>
+    <div id="board"></div>
+    <div class="bfoot"><span>Night number</span><span class="night">12053</span><button class="goin">Go in</button><button class="another">Another night</button><span class="opened">9 of 12 rooms opened, 22 of 36 seals</span></div>
+  </section>
+</div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="src/main.js"></script>
+</body></html>
