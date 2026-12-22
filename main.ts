@@ -1,4 +1,4 @@
-// SIGNAL AT 47 SECONDS — entrypoint.
+// STILL WARM — entrypoint (only warmth has colour).
 // Copies game/ and screenshots/ to the output directory and writes the
 // canonical dossier.json beside them. The output directory itself is
 // never removed (it may be a mount point); only its contents clear.
@@ -14,7 +14,7 @@ const gameDir = join(here, 'game');
 const shotsDir = join(here, 'screenshots');
 
 function fail(message: string): never {
-  throw new Error(`SIGNAL AT 47 SECONDS entrypoint: ${message}`);
+  throw new Error(`STILL WARM entrypoint: ${message}`);
 }
 
 if (!existsSync(join(gameDir, 'index.html'))) fail('game/index.html is missing');
@@ -46,4 +46,4 @@ for (const rel of ['game/index.html', 'dossier.json', ...screenshots.map((s) => 
   if (!existsSync(target) || statSync(target).size === 0) fail(`output is missing ${rel}`);
 }
 
-console.log(`SIGNAL: game/ + ${screenshots.length} screenshots to ${outDir}; dossier.json ${dossier.byteLength} bytes.`);
+console.log(`STILL WARM: game/ + ${screenshots.length} screenshots to ${outDir}; dossier.json ${dossier.byteLength} bytes.`);

@@ -2,24 +2,24 @@
 ![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/durov001/best-escape-room-game-20261221-1600/rank.svg)
 ![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/durov001/best-escape-room-game-20261221-1600/reward.svg)
 
-# SIGNAL AT 47 SECONDS — the express is coming and the door key is on it
+# STILL WARM — only warmth has colour: what the guest touched is still warm, what you touch goes cold
 
 An escape room game for the [make.fun best escape room game bounty](https://make.fun/c/best-escape-room-game-20261221-1600).
 
-You are locked in the signal cabin. The express arrives in 47 seconds,
-and the mail van behind it carries the brass key to your door. Pull the
-lever now and the train diverts — key and all. Read the timetable first
-and the train is 60 metres away when you learn the code.
+Gasthof Kaltenrast, winter 1962. You are the night porter. Each guest has
+fled and locked the room behind them — but everything they touched is
+still warm, and only warmth has colour. Read the cooling trail before
+your own hands erase it: every touch you make goes cold.
 
-- Three locks: the lever frame, the timetable safe, the cabin door.
-- Every choice has an exact price in seconds and metres.
-- LAST SIGNAL x8 +150 for the perfect pull.
-- 12 signal boxes, 36 locks, 1 express that never waits.
+- Three locks: coolest key first, one exact warmth, the order they left in.
+- Warmth decays by material — iron, stone, china, wood, wool, feather.
+- Coldest is not earliest: lay each reading on its own material's line.
+- 12 rooms, 12 guests, 12 hours, 12 trails — 20,736 nights, all proven to open.
 
 ## Play
 
 Serve `game/` with any static file server and open `index.html` in
-desktop Chrome. No network needed.
+desktop Chrome. Semi-3D Three.js diorama, no network needed.
 
 ## Hand in
 
