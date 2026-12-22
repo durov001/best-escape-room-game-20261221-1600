@@ -3,188 +3,213 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RE-CUT — every lock re-cuts your key</title>
+<title>BAGGAGE CLAIM — Belt 7</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #07181c; }
-  body { font-family: "Segoe UI", system-ui, sans-serif; color: #f3e9d2; }
-  #stage { position: fixed; inset: 0; }
-  canvas { display: block; }
-  .serif { font-family: Georgia, "Times New Roman", serif; }
-  .mono { font-family: "Consolas", "SF Mono", monospace; letter-spacing: .14em; }
-  .panel {
-    background: linear-gradient(160deg, rgba(9,34,38,.92), rgba(6,22,26,.88));
-    border: 1px solid rgba(212,164,74,.75);
-    box-shadow: 0 0 0 3px rgba(0,0,0,.35), inset 0 0 24px rgba(0,0,0,.55);
-    border-radius: 4px; padding: 10px 12px;
+  @font-face { font-family: "ClaimDisplay"; src: url("fonts/NotoSansDisplay-CondensedBold.ttf") format("truetype"); font-weight: 700; }
+  @font-face { font-family: "ClaimDisplay"; src: url("fonts/NotoSansDisplay-CondensedSemiBold.ttf") format("truetype"); font-weight: 600; }
+  @font-face { font-family: "ClaimSans"; src: url("fonts/NotoSans-Regular.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "ClaimSans"; src: url("fonts/NotoSans-SemiBold.ttf") format("truetype"); font-weight: 600; }
+  @font-face { font-family: "ClaimMono"; src: url("fonts/NotoSansMono-Regular.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "ClaimMono"; src: url("fonts/NotoSansMono-Bold.ttf") format("truetype"); font-weight: 700; }
+  @font-face { font-family: "ClaimSerif"; src: url("fonts/NotoSerif-Italic.ttf") format("truetype"); font-style: italic; }
+  @font-face { font-family: "ClaimSerif"; src: url("fonts/NotoSerif-SemiBoldItalic.ttf") format("truetype"); font-style: italic; font-weight: 600; }
+
+  :root {
+    --navy: #08131d;
+    --navy-2: #0c1d2b;
+    --panel: rgba(9, 24, 37, 0.94);
+    --gold: #eda93c;
+    --gold-dim: #9a742f;
+    --cream: #f4e7c8;
+    --paper: #f1e3c2;
+    --ink: #22303c;
+    --red: #e0573f;
+    --muted: #9db4c2;
+    --line: rgba(237, 169, 60, 0.55);
   }
-  .label { font-size: 10px; letter-spacing: .22em; color: #d4a44a; text-transform: uppercase; }
-  #thesis { position: fixed; top: 14px; left: 0; right: 0; text-align: center; pointer-events: none; z-index: 5; }
-  #thesis h1 { font-size: 40px; letter-spacing: .06em; font-weight: 700; color: #f7ecd2;
-    text-shadow: 0 2px 0 #000, 0 0 26px rgba(212,164,74,.45); }
-  #thesis p { font-style: italic; font-size: 16px; color: #e8d9b8; text-shadow: 0 1px 0 #000; margin-top: 2px; }
-  #thesis .roomline { font-size: 11px; color: #9fc6c0; letter-spacing: .28em; margin-top: 4px; }
-  #forecast { position: fixed; left: 14px; top: 122px; width: 258px; z-index: 6; }
-  #forecast h2 { font-size: 13px; letter-spacing: .18em; color: #f0d9a0; margin-bottom: 8px; }
-  .choice { display: block; width: 100%; text-align: left; margin: 7px 0; padding: 8px 10px;
-    background: rgba(16,52,56,.85); border: 1px solid rgba(212,164,74,.45); border-radius: 3px;
-    color: #f3e9d2; cursor: pointer; font: inherit; }
-  .choice:hover { border-color: #e8bc62; background: rgba(24,68,70,.95); }
-  .choice b { font-size: 15px; letter-spacing: .04em; }
-  .choice .num { display: inline-block; background: #8c2f26; color: #fff; font-weight: 700;
-    width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 2px; margin-right: 7px; }
-  .choice small { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: #cfe3da; }
-  .choice small b { font-size: 12px; color: #ffd97a; }
-  .choice.done { opacity: .45; }
-  .choice.done b { text-decoration: line-through; }
-  #teethbox { position: fixed; right: 14px; top: 122px; width: 214px; z-index: 6; }
-  #teethbox h2 { font-size: 13px; letter-spacing: .18em; color: #f0d9a0; }
-  #teeth { display: flex; align-items: flex-end; gap: 8px; height: 92px; margin: 10px 4px 4px;
-    border-bottom: 3px solid #d4a44a; }
-  .tooth { flex: 1; background: linear-gradient(180deg, #f2c96b, #a97c2c); border: 1px solid #5e4416;
-    position: relative; transition: height .45s ease; }
-  .tooth.cut { background: linear-gradient(180deg, #ffdf8e, #c98f2e); }
-  .tooth span { position: absolute; top: -24px; left: 0; right: 0; text-align: center;
-    font-weight: 800; font-size: 17px; color: #ffe9ad; text-shadow: 0 1px 0 #000; }
-  #profileline { text-align: center; font-size: 13px; margin-top: 7px; color: #cfe3da; }
-  #profileline b { color: #ffd97a; font-size: 15px; }
-  #plan { margin-top: 10px; border-top: 1px solid rgba(212,164,74,.4); padding-top: 8px; }
-  #planmap { position: relative; height: 74px; background: rgba(10,40,44,.9);
-    border: 1px solid rgba(159,198,192,.5); margin-top: 6px; }
-  .planmark { position: absolute; font-size: 9px; letter-spacing: .08em; color: #ffe9ad;
-    transform: translate(-50%,-50%); white-space: nowrap; }
-  .planmark i { display: block; width: 9px; height: 9px; margin: 0 auto 2px; border-radius: 50%;
-    background: #d4a44a; border: 1px solid #000; }
-  .planmark.open i { background: #57c785; }
-  #bottombar { position: fixed; left: 14px; right: 14px; bottom: 12px; z-index: 6;
-    display: flex; gap: 10px; align-items: stretch; }
-  #inventory { flex: 1; display: flex; align-items: center; gap: 10px; }
-  .slot { width: 92px; min-height: 64px; border: 1px solid rgba(212,164,74,.55); border-radius: 3px;
-    background: rgba(12,42,46,.9); padding: 6px 7px; text-align: center; cursor: pointer; }
-  .slot .ico { font-size: 24px; line-height: 1.15; color: #f2c96b; }
-  .slot .nm { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #e8d9b8; }
-  .slot.empty { opacity: .38; cursor: default; }
-  .slot.sel { outline: 2px solid #ffd97a; }
-  #status { width: 330px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
-  #status .big { font-size: 21px; font-weight: 800; letter-spacing: .03em; }
-  #status .big b { color: #ffd97a; }
-  #message { font-style: italic; font-size: 14px; color: #e8d9b8; min-height: 19px; }
-  #counts { position: fixed; left: 0; right: 0; top: 102px; text-align: center; z-index: 5;
-    font-size: 11px; letter-spacing: .24em; color: rgba(243,233,210,.85); text-shadow: 0 1px 0 #000;
-    pointer-events: none; }
-  #keypad { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 20;
-    width: 300px; display: none; text-align: center; }
-  #keypad .display { font-size: 34px; letter-spacing: .35em; background: #0a2e22; color: #7dffb0;
-    border: 1px inset #d4a44a; padding: 8px 0 8px 12px; margin: 10px 0; font-family: Consolas, monospace; }
-  #keypad .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  #keypad button { font-size: 22px; font-weight: 700; padding: 12px 0; cursor: pointer;
-    background: linear-gradient(180deg, #2a5a5e, #173a3e); color: #f3e9d2;
-    border: 1px solid #d4a44a; border-radius: 4px; }
-  #keypad button:hover { background: #35686c; }
-  #board, #escaped { position: fixed; inset: 0; z-index: 15; display: none;
-    background: rgba(5,18,21,.97); padding: 34px 44px; }
-  #board h2, #escaped h2 { font-size: 34px; letter-spacing: .08em; text-align: center; color: #f7ecd2; }
-  #board .sub, #escaped .sub { text-align: center; font-style: italic; color: #cfe3da; margin: 6px 0 20px; font-size: 16px; }
-  #roomgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1080px; margin: 0 auto; }
-  .roomcard { border: 1px solid rgba(212,164,74,.65); background: linear-gradient(165deg, #10363b, #081f24);
-    border-radius: 4px; padding: 12px 14px; cursor: pointer; }
-  .roomcard:hover { border-color: #ffd97a; }
-  .roomcard .rn { font-size: 11px; letter-spacing: .2em; color: #9fc6c0; }
-  .roomcard .rt { font-size: 19px; font-weight: 700; color: #f7ecd2; margin: 3px 0 8px; }
-  .roomcard .mini { display: flex; align-items: flex-end; gap: 4px; height: 40px; border-bottom: 2px solid #d4a44a; }
-  .roomcard .mini i { flex: 1; background: linear-gradient(180deg, #f2c96b, #a97c2c); display: block; }
-  .roomcard .meta { font-size: 12px; color: #cfe3da; margin-top: 8px; line-height: 1.5; }
-  .roomcard .meta b { color: #ffd97a; }
-  .roomcard.cleared { outline: 2px solid #57c785; }
-  #escaped .ledger { max-width: 860px; margin: 0 auto; display: flex; gap: 26px; }
-  #escaped .grade { font-size: 120px; font-weight: 800; color: #ffd97a; line-height: 1;
-    border: 4px solid #8c2f26; border-radius: 8px; padding: 18px 34px; transform: rotate(-4deg);
-    background: rgba(140,47,38,.16); }
-  #escaped table { flex: 1; border-collapse: collapse; font-size: 17px; }
-  #escaped td { padding: 9px 6px; border-bottom: 1px solid rgba(212,164,74,.4); color: #e8d9b8; }
-  #escaped td:last-child { text-align: right; font-weight: 800; color: #ffd97a; }
-  #payoff { position: fixed; left: 50%; top: 118px; transform: translateX(-50%); z-index: 12;
-    text-align: center; display: none; pointer-events: none; }
-  #payoff .word { font-size: 54px; font-weight: 800; letter-spacing: .1em; color: #ffd97a;
-    text-shadow: 0 3px 0 #000, 0 0 34px rgba(255,190,60,.65); }
-  #payoff .detail { font-size: 18px; color: #f7ecd2; text-shadow: 0 1px 0 #000; font-style: italic; }
-  #hintline { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 11;
-    display: none; max-width: 640px; text-align: center; font-size: 16px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--navy); }
+  body { font-family: "ClaimSans", sans-serif; color: var(--cream); }
+
+  #stage { position: absolute; inset: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+
+  /* ---------- top bar ---------- */
+  #topbar {
+    position: absolute; top: 0; left: 0; right: 0; height: 96px; z-index: 20;
+    display: grid; grid-template-columns: 250px 1fr 190px;
+    background: linear-gradient(180deg, rgba(5, 13, 20, 0.97), rgba(8, 19, 29, 0.92));
+    border-bottom: 2px solid var(--gold);
+  }
+  .brand { padding: 16px 20px; border-right: 1px solid var(--line); }
+  .brand-title { font-family: "ClaimDisplay", sans-serif; font-size: 31px; font-weight: 700; letter-spacing: 0.5px; color: #fff; white-space: nowrap; }
+  .brand-title span { color: var(--gold); }
+  .brand-sub { font-family: "ClaimMono", monospace; font-size: 12px; letter-spacing: 4px; color: var(--muted); margin-top: 4px; }
+  .thesis { padding: 17px 24px; text-align: center; }
+  .thesis-main { font-family: "ClaimDisplay", sans-serif; font-size: 29px; font-weight: 700; letter-spacing: 0.4px; color: #fff; white-space: nowrap; }
+  .thesis-sub { font-family: "ClaimSerif", serif; font-style: italic; font-size: 18px; color: #e8cf9e; margin-top: 5px; white-space: nowrap; }
+  .clock { padding: 14px 22px; border-left: 1px solid var(--line); text-align: right; }
+  .clock-time { font-family: "ClaimMono", monospace; font-size: 34px; font-weight: 700; color: var(--gold); }
+  .clock-gate { font-family: "ClaimMono", monospace; font-size: 12px; letter-spacing: 3px; color: var(--red); margin-top: 3px; }
+
+  /* ---------- side panels ---------- */
+  .panel {
+    position: absolute; z-index: 15; background: var(--panel);
+    border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    padding: 16px 18px;
+  }
+  #locks { left: 16px; top: 122px; width: 248px; }
+  #dilemma { right: 16px; top: 368px; width: 252px; }
+  #payoff { left: 16px; top: 122px; width: 330px; }
+  .panel-head {
+    font-family: "ClaimMono", monospace; font-size: 12px; font-weight: 700;
+    letter-spacing: 2.5px; color: var(--gold); border-bottom: 1px solid var(--line);
+    padding-bottom: 9px; margin-bottom: 12px;
+  }
+  .panel-head.red { color: var(--red); }
+  .panel-head .arrow { color: var(--muted); }
+  .panel-note { font-size: 14px; color: var(--muted); margin-top: 12px; }
+  .panel-note strong { color: var(--cream); }
+
+  .lock-list { display: flex; flex-direction: column; gap: 8px; }
+  .lock-row {
+    display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px;
+    width: 100%; text-align: left; cursor: pointer; padding: 10px 12px;
+    background: rgba(20, 42, 60, 0.85); border: 1px solid rgba(157, 180, 194, 0.35);
+    color: var(--cream); font-family: "ClaimDisplay", sans-serif;
+  }
+  .lock-row.ready { border-color: var(--gold); background: rgba(64, 48, 18, 0.55); }
+  .lock-row.open { border-color: #6fae7c; }
+  .lock-row:disabled { cursor: default; opacity: 0.82; }
+  .lock-n { font-size: 26px; font-weight: 700; color: var(--gold); }
+  .lock-row.locked .lock-n { color: var(--muted); }
+  .lock-name { font-size: 19px; font-weight: 700; letter-spacing: 1px; }
+  .lock-status { font-family: "ClaimMono", monospace; font-size: 10px; letter-spacing: 2px; color: var(--gold); }
+  .lock-row.locked .lock-status { color: var(--muted); }
+
+  /* ---------- dilemma ---------- */
+  .dilemma-nums, .payoff-nums { display: flex; gap: 34px; }
+  .big-num { font-family: "ClaimDisplay", sans-serif; font-size: 44px; font-weight: 700; line-height: 1; color: #fff; }
+  .big-num small { font-size: 20px; color: var(--gold); }
+  .num-label { font-family: "ClaimMono", monospace; font-size: 10px; letter-spacing: 2.5px; color: var(--muted); margin-top: 5px; }
+  .dilemma-time { margin-left: auto; text-align: right; }
+  .dilemma-fall {
+    font-family: "ClaimDisplay", sans-serif; font-size: 23px; font-weight: 700;
+    color: var(--red); letter-spacing: 0.5px; margin: 12px 0;
+  }
+  .choice {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    padding: 11px 14px; margin-top: 9px; color: var(--cream);
+    background: rgba(20, 42, 60, 0.85); border: 1px solid rgba(157, 180, 194, 0.4);
+    font-family: "ClaimSans", sans-serif;
+  }
+  .choice:hover { border-color: var(--gold); }
+  .choice-hold { border-color: var(--red); background: rgba(84, 32, 22, 0.55); }
+  .choice-title { display: block; font-family: "ClaimDisplay", sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+  .choice-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .dilemma-exact { font-family: "ClaimMono", monospace; font-size: 11px; color: var(--muted); margin-top: 11px; }
+
+  /* ---------- payoff ---------- */
+  .payoff-title { font-family: "ClaimDisplay", sans-serif; font-size: 52px; font-weight: 700; line-height: 1.02; color: #fff; }
+  .payoff-mult { font-family: "ClaimDisplay", sans-serif; font-size: 46px; font-weight: 700; color: var(--gold); line-height: 1.1; }
+  .payoff-quote { font-family: "ClaimSerif", serif; font-style: italic; font-size: 17px; color: #e8cf9e; margin: 12px 0 16px; line-height: 1.45; }
+  .payoff-tag {
+    font-family: "ClaimDisplay", sans-serif; font-size: 19px; font-weight: 600;
+    border-top: 1px solid var(--line); padding-top: 13px; margin-top: 15px; color: #fff;
+  }
+  .payoff-tag strong { color: var(--gold); }
+
+  /* ---------- board ---------- */
+  #board {
+    left: 42px; right: 42px; top: 122px; padding: 24px 30px 18px;
+    background: rgba(8, 20, 31, 0.97); border: 2px solid var(--gold-dim);
+  }
+  .board-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .board-title { font-family: "ClaimDisplay", sans-serif; font-size: 36px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+  .board-clock { font-family: "ClaimMono", monospace; font-size: 17px; font-weight: 700; color: var(--gold); letter-spacing: 2px; }
+  .board-sub { font-family: "ClaimMono", monospace; font-size: 12px; letter-spacing: 4px; color: var(--muted); margin: 8px 0 14px; }
+  .board-row {
+    display: grid; grid-template-columns: 110px 1fr 130px 170px; gap: 16px;
+    padding: 7px 12px; border-bottom: 1px solid rgba(157, 180, 194, 0.22);
+    font-family: "ClaimMono", monospace; font-size: 15px; color: var(--muted);
+  }
+  .board-row.current { border: 1px solid var(--gold); background: rgba(90, 68, 24, 0.4); color: var(--cream); }
+  .board-code { color: var(--gold); font-weight: 700; }
+  .board-name { font-family: "ClaimDisplay", sans-serif; font-size: 19px; font-weight: 600; letter-spacing: 0.6px; color: #fff; }
+  .board-cases, .board-status { text-align: right; letter-spacing: 1.5px; }
+  .board-row.current .board-status { color: var(--gold); font-weight: 700; }
+  .board-quote { font-family: "ClaimSerif", serif; font-style: italic; font-size: 17px; color: #e8cf9e; margin-top: 14px; }
+
+  /* ---------- manifest ---------- */
+  #manifest {
+    left: 16px; right: 16px; top: 122px; display: grid;
+    grid-template-columns: 400px 1fr; gap: 18px; padding: 0;
+    background: transparent; border: none; box-shadow: none;
+  }
+  .manifest-debrief { background: var(--panel); border: 1px solid var(--line); padding: 18px 22px; }
+  .grade { font-family: "ClaimDisplay", sans-serif; font-size: 118px; font-weight: 700; line-height: 1; color: var(--gold); }
+  .grade-title { font-family: "ClaimDisplay", sans-serif; font-size: 31px; font-weight: 700; color: #fff; line-height: 1.15; margin: 6px 0 16px; }
+  .manifest-next {
+    font-family: "ClaimDisplay", sans-serif; font-size: 19px; font-weight: 600; color: #fff;
+    border-top: 1px solid var(--line); padding-top: 13px;
+  }
+  .manifest-paper {
+    position: relative; background: var(--paper); color: var(--ink);
+    padding: 24px 30px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    font-family: "ClaimMono", monospace;
+  }
+  .manifest-head {
+    display: flex; justify-content: space-between; font-weight: 700; letter-spacing: 2px;
+    border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 8px;
+  }
+  .manifest-row {
+    display: grid; grid-template-columns: 90px 1fr 110px 230px; gap: 14px;
+    padding: 8px 2px; border-bottom: 1px dashed rgba(34, 48, 60, 0.45); font-size: 15px;
+  }
+  .manifest-row.left { color: #b23a26; font-weight: 700; }
+  .manifest-stamp {
+    position: absolute; right: 42px; top: 118px; transform: rotate(-8deg);
+    border: 4px solid rgba(196, 58, 38, 0.85); border-radius: 6px; padding: 4px 18px;
+    font-family: "ClaimDisplay", sans-serif; font-size: 44px; font-weight: 700;
+    letter-spacing: 3px; color: rgba(196, 58, 38, 0.85);
+  }
+
+  /* ---------- inventory ---------- */
+  #inventory {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 72px; z-index: 20;
+    display: flex; align-items: center; gap: 18px; padding: 0 20px;
+    background: linear-gradient(0deg, rgba(5, 13, 20, 0.98), rgba(8, 19, 29, 0.94));
+    border-top: 2px solid var(--gold);
+  }
+  .inv-title { font-family: "ClaimMono", monospace; font-size: 12px; font-weight: 700; letter-spacing: 3px; color: var(--gold); }
+  .inv-chips { display: flex; gap: 12px; }
+  .inv-chip {
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+    font-family: "ClaimDisplay", sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.6px;
+  }
+  .inv-chip.held { background: var(--paper); color: var(--ink); border-left: 6px solid var(--red); }
+  .inv-chip.missing { background: rgba(28, 52, 72, 0.9); color: var(--muted); }
+  .inv-meta { margin-left: auto; font-family: "ClaimMono", monospace; font-size: 13px; font-weight: 700; letter-spacing: 2px; color: var(--cream); }
+
+  [hidden] { display: none !important; }
 </style>
-</head>
-<body>
-<div id="stage"></div>
-
-<header id="thesis">
-  <h1 class="serif" id="thesis-title">EVERY LOCK RE-CUTS YOUR KEY.</h1>
-  <p class="serif" id="thesis-sub">Open them in the wrong order and the last door has no key left.</p>
-  <div class="roomline mono" id="roomline">RE-CUT · ROOM 1 OF 12 · THE CHIMNEY PARLOUR</div>
-</header>
-
-<section id="forecast" class="panel">
-  <div class="label">Three locks · one key · choose the order</div>
-  <h2 class="mono">WHAT EACH LOCK WILL DO TO THE KEY</h2>
-  <div id="choices"></div>
-  <div class="label" style="margin-top:8px">Click a lock in the room, or press 1 · 2 · 3</div>
-</section>
-
-<aside id="teethbox" class="panel">
-  <div class="label">The key, right now</div>
-  <h2 class="mono">FIVE TEETH · PROFILE</h2>
-  <div id="teeth"></div>
-  <div id="profileline"></div>
-  <div id="plan">
-    <div class="label">Room plan</div>
-    <div id="planmap"></div>
-  </div>
-</aside>
-
-<div id="payoff"><div class="word serif" id="payoff-word">CLEAN CUT ×8</div>
-  <div class="detail serif" id="payoff-detail"></div></div>
-<div id="hintline" class="panel serif"></div>
-
-<div id="counts" class="mono">12 ROOMS · 36 LOCKS · 60 TEETH · 1,024 KEY SHAPES · 36 CODES · EVERY ROOM ESCAPABLE IN ONE ORDER</div>
-
-<footer id="bottombar">
-  <section id="inventory" class="panel">
-    <div>
-      <div class="label">Inventory</div>
-      <div class="label" style="color:#9fc6c0">what you have found</div>
-    </div>
-    <div id="slots" style="display:flex;gap:10px"></div>
-  </section>
-  <section id="status" class="panel">
-    <div class="big" id="clockline">TIME <b>12:00</b> · LOCKS <b>0/3</b></div>
-    <div id="message" class="serif">The painting's chimneys are not decoration.</div>
-  </section>
-</footer>
-
-<section id="keypad" class="panel">
-  <div class="label">Safe keypad</div>
-  <h2 class="serif" style="font-size:24px">The code is the key itself.</h2>
-  <div class="display" id="keypad-display">·····</div>
-  <div class="keys" id="keypad-keys"></div>
-  <div class="label" style="margin-top:10px">Five digits · the teeth, left to right · Esc closes</div>
-</section>
-
-<section id="board">
-  <h2 class="serif">TWELVE ROOMS. ONE KEY, RE-CUT 36 TIMES.</h2>
-  <p class="sub serif">Every room starts with a fresh blank. Every room has exactly one order that leaves a key for the last door.</p>
-  <div id="roomgrid"></div>
-</section>
-
-<section id="escaped">
-  <h2 class="serif">ESCAPED — AND THE KEY STILL FITS THE STORY.</h2>
-  <p class="sub serif" id="escaped-sub">You opened them in the only order that works.</p>
-  <div class="ledger panel">
-    <div class="grade serif" id="grade">S</div>
-    <table id="ledger-table"></table>
-  </div>
-</section>
-
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js" } }
 </script>
-<script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <header id="topbar"></header>
+
+  <section id="locks" class="panel" aria-label="Three locks"></section>
+  <section id="dilemma" class="panel" aria-label="Wedge the trolley?"></section>
+  <section id="payoff" class="panel" aria-label="Wedged the belt" hidden></section>
+  <section id="board" class="panel" aria-label="Departures board" hidden></section>
+  <section id="manifest" aria-label="Manifest" hidden></section>
+
+  <footer id="inventory"></footer>
+
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>
